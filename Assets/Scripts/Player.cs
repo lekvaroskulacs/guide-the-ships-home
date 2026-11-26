@@ -19,6 +19,27 @@ public class Player : MonoBehaviour
         public float outerSpotAngle;
     }
 
+    [Serializable]
+    public struct BeamSpeedLevel
+    {
+        public int cost;
+        public float speed;
+    }
+
+    [Serializable]
+    public struct ExtraBeamLevel
+    {
+        public int cost;
+        public int beams;
+    }
+
+    [Serializable]
+    public struct LitBoatSpeedLevel
+    {
+        public int cost;
+        public float speedMultiplier;
+    }
+
     public int money = 0;
 
     [Tooltip("Reaching this much money (or less) loses the level")]
@@ -39,13 +60,49 @@ public class Player : MonoBehaviour
     {
         new RangeLevel { cost = 50,  innerSpotAngle = 20f, outerSpotAngle = 35f },
         new RangeLevel { cost = 120, innerSpotAngle = 28f, outerSpotAngle = 45f },
-        new RangeLevel { cost = 250, innerSpotAngle = 36f, outerSpotAngle = 60f },
+        new RangeLevel { cost = 250, innerSpotAngle = 36f, outerSpotAngle = 60f },  
     };
     int rangeLevel = 0; // number of range levels bought
 
+
+    [Header("Beam speed upgrade")]
+    [Tooltip("Beam rotation speed in degrees per second after buying this level")]
+    [SerializeField] BeamSpeedLevel[] beamSpeedLevels =
+    {
+        new BeamSpeedLevel { cost = 75,  speed = 60f },
+        new BeamSpeedLevel { cost = 150, speed = 80f },
+        new BeamSpeedLevel { cost = 300, speed = 110f },
+    };
+    int beamSpeedLevel = 0;
+
+    [Header("Extra beam upgrade")]
+    [Tooltip("Total number of beams after buying this level")]
+    [SerializeField] ExtraBeamLevel[] extraBeamLevels =
+    {
+        new ExtraBeamLevel { cost = 300, beams = 2 },
+        new ExtraBeamLevel { cost = 600, beams = 3 },
+    };
+    int extraBeamLevel = 0;
+
+    [Header("Lit boat speed upgrade")]
+    [Tooltip("Speed multiplier for ships while they're lit after buying this level")]
+    [SerializeField] LitBoatSpeedLevel[] litBoatSpeedLevels =
+    {
+        new LitBoatSpeedLevel { cost = 100, speedMultiplier = 1.25f },
+        new LitBoatSpeedLevel { cost = 200, speedMultiplier = 1.5f },
+        new LitBoatSpeedLevel { cost = 400, speedMultiplier = 2f },
+    };
+    int litBoatSpeedLevel = 0;
+
     void Start()
     {
+        // Static, so it would otherwise carry over between scene reloads
+        Ship.LitSpeedMultiplier = 1f;
+
         rangeUpgrade.onClick.AddListener(UpgradeRange);
+        beamSpeedUpgrade.onClick.AddListener(UpgradeBeamSpeed);
+        extraBeamUpgrade.onClick.AddListener(UpgradeExtraBeam);
+        litBoatSpeedUpgrade.onClick.AddListener(UpgradeLitBoatSpeed);
         RefreshUpgradeButtons();
     }
 
@@ -68,18 +125,28 @@ public class Player : MonoBehaviour
 
     void RefreshUpgradeButtons()
     {
-        bool rangeMaxed = rangeLevel >= rangeLevels.Length;
-        rangeUpgrade.interactable = !rangeMaxed && money >= rangeLevels[rangeLevel].cost;
         moneyDisplay.text = money + "$";
-        var texts = rangeUpgrade.GetComponentsInChildren<TMP_Text>();
-        foreach (var text in texts)
+
+        RefreshButton(rangeUpgrade, rangeLevel < rangeLevels.Length ? rangeLevels[rangeLevel].cost : -1);
+        RefreshButton(beamSpeedUpgrade, beamSpeedLevel < beamSpeedLevels.Length ? beamSpeedLevels[beamSpeedLevel].cost : -1);
+        RefreshButton(extraBeamUpgrade, extraBeamLevel < extraBeamLevels.Length ? extraBeamLevels[extraBeamLevel].cost : -1);
+        RefreshButton(litBoatSpeedUpgrade, litBoatSpeedLevel < litBoatSpeedLevels.Length ? litBoatSpeedLevels[litBoatSpeedLevel].cost : -1);
+    }
+
+    // nextCost < 0 means the upgrade is maxed out
+    void RefreshButton(Button button, int nextCost)
+    {
+        if (button == null)
+            return;
+
+        bool maxed = nextCost < 0;
+        button.interactable = !maxed && money >= nextCost;
+
+        foreach (var text in button.GetComponentsInChildren<TMP_Text>())
         {
             if (text.gameObject.name == "Cost")
-            {
-                text.text = rangeMaxed ? "MAX" : rangeLevels[rangeLevel].cost + "$";
-            }
+                text.text = maxed ? "MAX" : nextCost + "$";
         }
-    
     }
 
     void UpgradeRange()
@@ -98,16 +165,43 @@ public class Player : MonoBehaviour
 
     void UpgradeBeamSpeed()
     {
+        if (beamSpeedLevel >= beamSpeedLevels.Length)
+            return;
 
+        BeamSpeedLevel next = beamSpeedLevels[beamSpeedLevel];
+        if (!TrySpend(next.cost))
+            return;
+
+        lightBeam.SetRotateSpeed(next.speed);
+        beamSpeedLevel++;
+        RefreshUpgradeButtons();
     }
 
     void UpgradeExtraBeam()
     {
+        if (extraBeamLevel >= extraBeamLevels.Length)
+            return;
 
+        ExtraBeamLevel next = extraBeamLevels[extraBeamLevel];
+        if (!TrySpend(next.cost))
+            return;
+
+        lightBeam.SetBeamCount(next.beams);
+        extraBeamLevel++;
+        RefreshUpgradeButtons();
     }
 
     void UpgradeLitBoatSpeed()
     {
+        if (litBoatSpeedLevel >= litBoatSpeedLevels.Length)
+            return;
 
+        LitBoatSpeedLevel next = litBoatSpeedLevels[litBoatSpeedLevel];
+        if (!TrySpend(next.cost))
+            return;
+
+        Ship.LitSpeedMultiplier = next.speedMultiplier;
+        litBoatSpeedLevel++;
+        RefreshUpgradeButtons();
     }
 }

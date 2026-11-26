@@ -1,5 +1,7 @@
 using TMPro;
 using UnityEngine;
+using System;
+using System.Linq;
 
 public class BoatSpawner : MonoBehaviour
 {
@@ -25,6 +27,18 @@ public class BoatSpawner : MonoBehaviour
     [Tooltip("Optional: shown when the level is lost")]
     [SerializeField] GameObject losePanel;
 
+    [Serializable]
+    public struct SpawnIncrease
+    {
+        public float secondsLeft;
+        public float multiplyBy;
+    }
+
+    [SerializeField] 
+    SpawnIncrease[] increases;
+    int currentIncrease = 0;
+
+
     private float cooldown = 0;
     private float timeLeft;
     private bool levelRunning;
@@ -49,6 +63,16 @@ public class BoatSpawner : MonoBehaviour
     {
         timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         UpdateTimerText();
+
+        if (currentIncrease < increases.Length)
+        {
+            SpawnIncrease nextIncrease = increases[currentIncrease];
+            if (nextIncrease.secondsLeft >= timeLeft)
+            {
+                rate /= nextIncrease.multiplyBy;
+                currentIncrease++;
+            }
+        }
 
         if (timeLeft <= 0f)
             EndLevel(true);
@@ -77,11 +101,11 @@ public class BoatSpawner : MonoBehaviour
     void Spawn()
     {
         Vector3 position = Vector3.zero;
-        float angle = Random.Range(0, 2 * Mathf.PI);
+        float angle = UnityEngine.Random.Range(0, 2 * Mathf.PI);
         position.x = Mathf.Cos(angle) * radius;
         position.z = Mathf.Sin(angle) * radius;
 
-        int whichShip = Mathf.FloorToInt(Random.Range(0, 3));
+        int whichShip = Mathf.FloorToInt(UnityEngine.Random.Range(0, 3));
         GameObject[] ships = {motorBoatPrefab, smallCargoShipPrefab, largeCargoShipPrefab};
         Instantiate(ships[whichShip], position, Quaternion.identity);
     }

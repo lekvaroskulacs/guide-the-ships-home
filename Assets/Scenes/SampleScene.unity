@@ -173,6 +173,19 @@ MonoBehaviour:
   levelDuration: 300
   winPanel: {fileID: 0}
   losePanel: {fileID: 0}
+  increases:
+  - secondsLeft: 240
+    multiplyBy: 2
+  - secondsLeft: 210
+    multiplyBy: 2
+  - secondsLeft: 180
+    multiplyBy: 2
+  - secondsLeft: 150
+    multiplyBy: 2
+  - secondsLeft: 120
+    multiplyBy: 2
+  - secondsLeft: 60
+    multiplyBy: 2
 --- !u!1 &77353832
 GameObject:
   m_ObjectHideFlags: 0
@@ -1888,9 +1901,43 @@ MonoBehaviour:
   - cost: 250
     innerSpotAngle: 28
     outerSpotAngle: 45
-  - cost: 250
+  - cost: 500
     innerSpotAngle: 36
-    outerSpotAngle: 60
+    outerSpotAngle: 55
+  - cost: 1000
+    innerSpotAngle: 45
+    outerSpotAngle: 70
+  - cost: 2000
+    innerSpotAngle: 55
+    outerSpotAngle: 80
+  - cost: 4000
+    innerSpotAngle: 60
+    outerSpotAngle: 90
+  beamSpeedLevels:
+  - cost: 400
+    speed: 60
+  - cost: 800
+    speed: 80
+  - cost: 1600
+    speed: 100
+  - cost: 3000
+    speed: 130
+  extraBeamLevels:
+  - cost: 3000
+    beams: 2
+  - cost: 7000
+    beams: 3
+  litBoatSpeedLevels:
+  - cost: 100
+    speedMultiplier: 1.2
+  - cost: 500
+    speedMultiplier: 1.4
+  - cost: 1000
+    speedMultiplier: 1.8
+  - cost: 2000
+    speedMultiplier: 3.6
+  - cost: 5000
+    speedMultiplier: 5
 --- !u!4 &461178814
 Transform:
   m_ObjectHideFlags: 0
@@ -4508,9 +4555,9 @@ Light:
   m_Type: 0
   m_Color: {r: 1, g: 0.99436015, b: 0.9858491, a: 1}
   m_Intensity: 199.4
-  m_Range: 27.37
-  m_SpotAngle: 39.38244
-  m_InnerSpotAngle: 34.587795
+  m_Range: 42.024124
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 18
   m_CookieSize: 10
   m_Shadows:
     m_Type: 0

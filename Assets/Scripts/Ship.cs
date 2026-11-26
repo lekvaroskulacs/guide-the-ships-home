@@ -39,6 +39,9 @@ public class Ship : MonoBehaviour
     // Ships register themselves so the light beam can test them without searching the scene
     public static readonly List<Ship> All = new List<Ship>();
 
+    // Speed multiplier applied to every ship while it's lit; set by the lit boat speed upgrade
+    public static float LitSpeedMultiplier = 1f;
+
     // Same names as in Ocean.shader
     static readonly int OceanRandomId = Shader.PropertyToID("_OceanRandom");
     static readonly int SteepnessId = Shader.PropertyToID("_Steepness");
@@ -64,6 +67,8 @@ public class Ship : MonoBehaviour
     int rocksArea;
     float litTimer;
     bool isLit;
+    float baseSpeed;
+    bool slowStarting;
 
     void OnEnable()
     {
@@ -106,10 +111,17 @@ public class Ship : MonoBehaviour
 
     System.Collections.IEnumerator SlowStart()
     {
-        float normalSpeed = agent.speed;
+        baseSpeed = agent.speed;
+        slowStarting = true;
         agent.speed = spawnSpeed;
         yield return new WaitForSeconds(spawnSlowDuration);
-        agent.speed = normalSpeed;
+        slowStarting = false;
+    }
+
+    void UpdateSpeed()
+    {
+        if (!slowStarting)
+            agent.speed = baseSpeed * (isLit ? LitSpeedMultiplier : 1f);
     }
 
     // Called every frame by LightBeam while the ship is inside the beam
@@ -150,6 +162,7 @@ public class Ship : MonoBehaviour
     void Update()
     {
         UpdateLitState();
+        UpdateSpeed();
 
         Vector3 position = agent.nextPosition;
         position.y = transform.position.y;

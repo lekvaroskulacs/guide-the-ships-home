@@ -7,6 +7,7 @@ using Unity.VisualScripting;
 using TMPro;
 using System.Collections;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
 
 
 public class Menu : MonoBehaviour
@@ -93,4 +94,9 @@ public class Menu : MonoBehaviour
         boatSpawner.StartLevel();
     }
 
+
+    public void ReloadScene()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
 }
